@@ -1,8 +1,18 @@
 <!doctype html>
 <div class="legacy-shell">
-  <div style="padding:12px;border-bottom:1px solid #e5e7eb;background:#fff;border-radius:15px;margin-bottom:12px;">
-    <div style="margin-bottom:8px;font-weight:600;font-size:0.9rem;">Filter by Stroke Order:</div>
-    <div id="strokeFilters" class="script-toggle" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+  <div class="kanji-top-controls">
+    <div class="kanji-filter-frame">
+      <div style="margin-bottom:8px;font-weight:600;font-size:0.9rem;">கீறல்களின் எண்ணிக்கைப் படி வடிகட்டு:</div>
+      <div id="strokeFilters" class="script-toggle" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+    <form id="radicalSearchForm" class="kanji-search">
+      <label for="radicalSearchInput" class="kanji-search-title">கான்ஜி கூறுகளைத் தேடு</label>
+      <div class="kanji-search-row">
+        <input id="radicalSearchInput" class="kanji-search-input" type="text" autocomplete="off" placeholder="கான்ஜி கூறை உள்ளிடவும்" />
+        <button type="submit" class="kanji-search-button">தேடு</button>
+      </div>
+      <div id="radicalSearchStatus" class="kanji-search-status" aria-live="polite"></div>
+    </form>
   </div>
   <div class="layout-grid">
     <div class="panel" style="min-height:0;display:flex;flex-direction:column;">

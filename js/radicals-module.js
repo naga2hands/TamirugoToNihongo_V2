@@ -4,6 +4,9 @@
   const radicalFields = document.getElementById('radicalFields');
   const relatedKanjiEl = document.getElementById('relatedKanji');
   const relatedKanjiSection = document.getElementById('relatedKanjiSection');
+  const radicalSearchForm = document.getElementById('radicalSearchForm');
+  const radicalSearchInput = document.getElementById('radicalSearchInput');
+  const radicalSearchStatus = document.getElementById('radicalSearchStatus');
 
   const strokeRanges = [
     { label: 'All', range: [1, 17] },
@@ -75,6 +78,7 @@
     strokeFilters.querySelectorAll('input[name="stroke"]').forEach(r => {
       const range = r.value.split('-').map(Number);
       r.parentElement.classList.toggle('active', range[0] === currentStrokeRange[0] && range[1] === currentStrokeRange[1]);
+      r.checked = range[0] === currentStrokeRange[0] && range[1] === currentStrokeRange[1];
     });
   }
 
@@ -210,6 +214,30 @@
     }
   }
 
+  function searchRadical(query) {
+    const radical = query.trim();
+    if (!radical) {
+      radicalSearchStatus.textContent = 'கான்ஜி கூறை உள்ளிடவும்';
+      return;
+    }
+    const entry = allRadicalData.find(item =>
+      item['Radical'] === radical ||
+      (item['Variants'] || '').split(/[,\s]+/).includes(radical)
+    );
+    if (!entry) {
+      radicalSearchStatus.textContent = 'கான்ஜி கூறு கிடைக்கவில்லை';
+      return;
+    }
+
+    currentStrokeRange = [1, 17];
+    updateStrokeFilters();
+    renderRadicals(allRadicalData, allKanjiData);
+    showRadical(entry, allKanjiData);
+    const tile = radicalGrid.querySelector(`.kana-tile[data-id="${entry['ID']}"]`);
+    if (tile) tile.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    radicalSearchStatus.textContent = `${radical} தேர்வு செய்யப்பட்டது`;
+  }
+
   function selectKanjiBrief(k) {
     selectedKanjiId = k['ID'];
     // highlight the selected kanji tile
@@ -234,4 +262,9 @@
   }
 
   loadData();
+
+  radicalSearchForm.addEventListener('submit', event => {
+    event.preventDefault();
+    searchRadical(radicalSearchInput.value);
+  });
 })();

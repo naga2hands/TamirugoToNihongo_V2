@@ -47,6 +47,9 @@
   const kanjiGrid = document.getElementById('kanjiGrid');
   const kanjiFields = document.getElementById('kanjiFields');
   const strokeImg = document.getElementById('strokePlaceholder');
+  const kanjiSearchForm = document.getElementById('kanjiSearchForm');
+  const kanjiSearchInput = document.getElementById('kanjiSearchInput');
+  const kanjiSearchStatus = document.getElementById('kanjiSearchStatus');
 
   const jlptLevels = ['all', '5', '4', '3', '2', '1'];
   let currentJlpt = 'all';
@@ -104,6 +107,7 @@
   function updateJlptFilters() {
     gradeFilters.querySelectorAll('input[name="jlpt"]').forEach(r => {
       r.parentElement.classList.toggle('active', r.value === currentJlpt);
+      r.checked = r.value === currentJlpt;
     });
   }
 
@@ -163,6 +167,27 @@
       b.classList.toggle('active', b.dataset.id == id);
     });
     showDetails(entry);
+  }
+
+  function searchKanji(query) {
+    const kanji = query.trim();
+    if (!kanji) {
+      kanjiSearchStatus.textContent = 'கான்ஜியை உள்ளிடவும்';
+      return;
+    }
+    const entry = allKanjiData.find(item => item['Kanji'] === kanji);
+    if (!entry) {
+      kanjiSearchStatus.textContent = 'கான்ஜி கிடைக்கவில்லை';
+      return;
+    }
+
+    currentJlpt = 'all';
+    updateJlptFilters();
+    renderGrid(allKanjiData);
+    selectKanji(entry['ID']);
+    const tile = kanjiGrid.querySelector(`.kana-tile[data-id="${entry['ID']}"]`);
+    if (tile) tile.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    kanjiSearchStatus.textContent = `${kanji} தேர்வு செய்யப்பட்டது`;
   }
 
   function navigateToRadical(radicalName) {
@@ -241,4 +266,9 @@
   }
 
   loadKanji();
+
+  kanjiSearchForm.addEventListener('submit', event => {
+    event.preventDefault();
+    searchKanji(kanjiSearchInput.value);
+  });
 })();
